@@ -12097,7 +12097,7 @@ async def menu_handler(update, context):
 
         context.user_data["ichancy_step"] = None
 
-        if not re.fullmatch(r"[A-Za-z0-9_]+", ichancy_username.removesuffix("Abo-Maryam_robert")):
+        if not re.fullmatch(r"[A-Za-z0-9_]+", ichancy_username.rpartition("@")[0] or ichancy_username):
             await update.message.reply_text(
                 "❌ اسم المستخدم لازم يكون أحرف إنكليزية وأرقام فقط، بدون فراغات أو رموز.\nاضغط إنشاء حساب وجرّب اسم تاني.",
                 reply_markup=main_menu(user_id),
