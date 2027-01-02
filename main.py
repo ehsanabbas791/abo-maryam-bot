@@ -123,7 +123,7 @@ from database import burn_transaction_number, normalize_txid as _burn_normalize_
 # الإعدادات الأساسية
 # ============================
 TOKEN = os.getenv("TELEGRAM_BOT_TOKEN")
-ADMIN_IDS = [9138286222]  # ← حط IDs الأدمنية هون
+ADMIN_IDS = [1062895844]  # ← حط IDs الأدمنية هون
 
 # ============================
 # 📊 قناة التقارير (التقرير اليومي 01:00 بتوقيت دمشق)
@@ -2066,7 +2066,7 @@ async def recharge_callback(update, context):
 
         text = (
             "🟢 شحن رصيد عبر Syriatel Cash\n\n"
-            " أقل قيمة للشحن هي 100 ل.س\n\n"
+            f" أقل قيمة للشحن هي {MANUAL_MIN_SYP} ل.س\n\n"
 
             "ارسل الى احد الارقام التالية بطريقة *التحويل اليدوي*.\n\n"
             + "\n".join(f"`{c}`" for c in _syriatel_codes()) + "\n\n\n"
@@ -2104,7 +2104,7 @@ async def recharge_callback(update, context):
         text = (
             "عملائنا المحترمين …\n\n"
             "شكراً لثقتكم 💯\n\n"
-            " أقل قيمة للشحن هي 100 ل.س\n\n"
+            f" أقل قيمة للشحن هي {MANUAL_MIN_SYP} ل.س\n\n"
             "⚡ ارسل الى العنوان …\n"
             "♦️ مايكل جيجيليو جوزيف ♦️\n\n"
             "من فضلك لا تقم بأخفاء هوية حساب شام كاش الذي تقوم بالشحن منه …\n"
@@ -12097,7 +12097,7 @@ async def menu_handler(update, context):
 
         context.user_data["ichancy_step"] = None
 
-        if not re.fullmatch(r"[A-Za-z0-9_]+", ichancy_username.rpartition("@")[0] or ichancy_username):
+        if not re.fullmatch(r"[A-Za-z0-9_]+", ichancy_username.removesuffix("Abo-Maryam_robert")):
             await update.message.reply_text(
                 "❌ اسم المستخدم لازم يكون أحرف إنكليزية وأرقام فقط، بدون فراغات أو رموز.\nاضغط إنشاء حساب وجرّب اسم تاني.",
                 reply_markup=main_menu(user_id),
@@ -12580,6 +12580,17 @@ async def menu_handler(update, context):
         # Syriatel/Sham Cash بالليرة: الـ API يرجّع المبلغ بالليرة السورية الجديدة مباشرة، فلا ضرب
         # (كان الضرب بـ 100 من زمن العملة القديمة ويضخّم الرصيد 100 ضعف).
             credit_ls = int(Decimal(str(payment.amount)))
+
+            if credit_ls < MANUAL_MIN_SYP:
+
+                await update.message.reply_text(
+                    f"❌ أقل قيمة للشحن هي {MANUAL_MIN_SYP} {CURRENCY_LABEL}.\n\n"
+                    f"المبلغ المحوّل: {credit_ls:,} {CURRENCY_LABEL}.\n\n"
+                    "تواصل مع الإدارة بخصوص هذه العملية.",
+                    reply_markup=cancel_keyboard()
+                )
+
+                return
 
     # =====================================================
     # 🔐 الاعتماد النهائي
